@@ -1,116 +1,131 @@
-.activity-page {
-  max-width: 860px;
-  margin: 0 auto;
-  padding-bottom: 48px;
+/* ---------- Make ten: the table ---------- */
+.activity {
+  display: grid; justify-items: start; gap: 22px;
+  max-width: 1160px; margin: 0 auto;
+  padding: 24px clamp(16px, 4vw, 40px) 88px;
 }
+.activity h1:focus { outline: none; }
+.activity-intro { max-width: 52ch; color: var(--ink-soft); font-size: 1.25rem; margin-top: -10px; }
+.activity-back { min-height: 48px; padding: 0 18px; }
 
-.activity-back,
-.secondary-button {
-  min-height: 44px;
-  padding: 10px 16px;
-  border: 2px solid #52627a;
-  border-radius: 12px;
-  background: #fff;
-  color: #24324a;
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
+/* The sum, set in tiles like physical number tiles. A corner pip repeats the group shape. */
+.equation {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+  margin: 6px 0 14px;
+  font-size: clamp(2.25rem, 7vw, 3.5rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
 }
+.tile {
+  position: relative; display: inline-grid; place-items: center;
+  min-width: 1.5em; height: 1.5em; padding: 0 0.2em;
+  background: var(--tile); border: 3px solid var(--ink); border-radius: 12px;
+}
+.tile::before { content: ""; position: absolute; top: 6px; left: 8px; width: 0.28em; height: 0.28em; border-radius: 50%; }
+.tile-a { box-shadow: 0 8px 0 var(--cobalt); }
+.tile-a::before { background: var(--cobalt); }
+.tile-b { box-shadow: 0 8px 0 var(--mustard); }
+.tile-b::before { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); }
+.tile-unknown { background: none; border-style: dashed; box-shadow: none; }
 
-.activity-back { margin-bottom: 24px; }
-.activity-back:hover,
-.secondary-button:hover { background: #f1f4fa; }
-.activity-back:focus-visible,
-.secondary-button:focus-visible,
-.activity-page .primary-button:focus-visible {
-  outline: 3px solid #243b70;
-  outline-offset: 3px;
+.table {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px); align-items: start; justify-self: stretch;
 }
-.activity-page button:disabled { cursor: progress; opacity: .68; }
-.activity-page h1:focus { outline: none; }
-.activity-intro { color: #39475c; font-size: 16px; line-height: 1.55; }
-.activity-equation {
-  margin: 28px 0;
-  color: #202c44;
-  font-size: clamp(28px, 5vw, 40px);
-  font-weight: 750;
-  letter-spacing: .02em;
+.counter-group { display: grid; gap: 16px; justify-items: start; min-width: 0; }
+.group-title { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; }
+.group-title .counter { --counter: 30px; }
+.group-count {
+  display: inline-grid; place-items: center; min-width: 2.4rem; height: 2.4rem; padding: 0 0.5rem;
+  background: var(--tile); border: 3px solid var(--ink); border-radius: 10px;
+  font-variant-numeric: tabular-nums;
 }
-.activity-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.counter-group {
-  min-height: 132px;
-  padding: 18px;
-  border: 2px solid #687890;
-  border-radius: 16px;
-  background: #fff;
-}
-.counter-group h2 { margin: 0; font-size: 18px; color: #202c44; }
-.counter-group h2 span { font-size: 15px; font-weight: 500; }
-.counter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.counter-dot {
-  width: 22px;
-  height: 22px;
-  border: 2px solid #243b70;
-  border-radius: 50%;
-  background: #526fa8;
-}
-.counter-dot-alt { background: #fff; border-style: dashed; }
-.ten-frame {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(38px, 1fr));
-  max-width: 460px;
-  margin: 24px 0;
-  border: 2px solid #293852;
-  border-radius: 10px;
-  overflow: hidden;
-}
-.ten-frame-cell {
-  display: grid;
-  min-height: 52px;
-  place-items: center;
-  border: 1px solid #52627a;
-  color: #172641;
-  background: #fff;
-  font-size: 25px;
-  line-height: 1;
-}
-.ten-frame-cell.filled { background: #d8e4fa; }
-.activity-controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
-.activity-controls button { min-height: 48px; }
-.activity-feedback,
-.activity-message,
-.activity-error,
-.activity-explanation,
-.activity-tutor {
-  padding: 16px 18px;
-  border: 2px solid #687890;
-  border-radius: 14px;
-  background: #fff;
-  color: #27364e;
-  font-size: 15px;
-  line-height: 1.6;
-}
-.activity-error { border-color: #80552e; }
-.activity-explanation { margin-top: 24px; }
-.activity-tutor { margin-top: 28px; }
-.activity-tutor > h2 { margin-top: 0; font-size: 21px; }
-.activity-explanation h2 { margin-top: 0; font-size: 21px; }
-.activity-explanation ol { padding-left: 24px; }
-.activity-explanation li { padding: 4px 0; }
-.activity-explanation p { margin: 0; }
-.activity-explanation form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.activity-explanation input { min-height: 48px; width: 120px; padding: 8px 12px; border: 2px solid #52627a; border-radius: 10px; color: #202c44; font: inherit; font-size: 18px; }
-.activity-explanation label { font-weight: 650; }
-.activity-explanation input:focus-visible { outline: 3px solid #243b70; outline-offset: 3px; }
-.activity-hints { padding-left: 24px; }
-.activity-hints li { padding: 8px 0; }
-.activity-hints h3 { margin: 0 0 4px; font-size: 16px; }
-.activity-hints p { margin: 0; }
+.tray-note { margin-top: 6px; font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.outside { display: grid; gap: 6px; }
+.outside p { color: var(--ink-soft); font-size: 1rem; }
 
+/* The pile is one large button: touch it, click it, or press Enter. No dragging or precise aiming. */
+.pile {
+  display: flex; flex-direction: column; gap: 20px; width: 100%;
+  padding: 18px; text-align: left;
+  background: var(--felt); border: 3px dashed var(--wood-line); border-radius: 18px;
+  transition: transform 80ms ease-out, background 80ms ease-out;
+}
+.pile:hover { background: #f0e5c8; }
+.pile:active { transform: translateY(2px); }
+.pile:disabled { opacity: 0.6; cursor: progress; transform: none; }
+.pile-counters { display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; min-height: calc(var(--counter) + 6px); }
+.pile-action {
+  display: inline-flex; align-items: center; gap: 12px; align-self: flex-start;
+  min-height: 48px; padding: 8px 18px 8px 14px;
+  background: var(--ink); color: var(--paper); border-radius: 10px;
+  font-size: 1.125rem; font-weight: 700; line-height: 1.25;
+}
+.pile-arrow { flex: none; }
+
+/* A counter that has just crossed over settles into its well. */
+@keyframes settle {
+  0% { transform: translate(56px, -30px) scale(1.12); opacity: 0.15; }
+  70% { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+.counter-moved { animation: settle 0.35s ease-out; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 14px; }
+
+/* ---------- Feedback, steps and tutor ---------- */
+.note, .activity-error, .activity-message, .panel {
+  justify-self: stretch; padding: 16px 20px;
+  border: 3px solid var(--ink); border-radius: 14px; background: var(--tile);
+}
+.note { display: flex; align-items: flex-start; gap: 14px; background: var(--terracotta-soft); }
+.note-mark {
+  display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px;
+  background: var(--tile); border: 3px solid var(--ink); border-radius: 50%;
+  font-size: 1rem; font-weight: 700; line-height: 1;
+}
+.activity-error { display: grid; gap: 14px; justify-items: start; background: var(--terracotta-soft); }
+
+.panel { box-shadow: 0 6px 0 var(--ink); }
+.panel h2, .panel h3 { margin-bottom: 10px; }
+.panel-steps { background: var(--sage-soft); }
+.panel-steps > .secondary-button, .panel-steps > .primary-button { margin-top: 16px; }
+.verdict { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 1.25rem; font-weight: 700; }
+.panel-steps .note-mark { background: var(--sage); border-color: var(--sage); color: #fff; }
+
+.step-list { display: grid; gap: 12px; }
+.step-list li { display: flex; align-items: flex-start; gap: 14px; }
+.step-no {
+  display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; margin-top: 1px;
+  background: var(--ink); color: var(--paper); border-radius: 50%; font-size: 1rem; font-weight: 700;
+}
+.step-list p:focus { outline: none; }
+.step-list p:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+.relation { display: grid; gap: 4px; margin-top: 18px; padding-top: 16px; border-top: 3px solid var(--ink); }
+.relation p { font-size: clamp(1.75rem, 5vw, 2.5rem); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+
+.tutor {
+  justify-self: stretch; display: grid; gap: 14px; justify-items: start;
+  padding: 18px 22px; background: var(--paper-deep);
+  border-left: 8px solid var(--wood); border-radius: 0 14px 14px 0;
+}
+.tutor > h2 { font-size: 1.5rem; }
+.hint-list { display: grid; gap: 10px; justify-self: stretch; }
+.hint-list li { padding: 12px 16px; background: var(--tile); border: 2px solid var(--ink); border-radius: 10px; }
+.hint-list h3 { margin-bottom: 2px; font-size: 1.0625rem; }
+
+.answer-form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.answer-form label { flex-basis: 100%; font-weight: 700; }
+.answer-form input {
+  width: 140px; min-height: 56px; padding: 0 14px;
+  background: var(--tile); border: 3px solid var(--ink); border-radius: 10px;
+  font-size: 1.75rem; font-weight: 700; text-align: center;
+}
+.panel [role="status"] { margin-top: 12px; font-weight: 700; }
+
+@media (max-width: 820px) {
+  .table { grid-template-columns: minmax(0, 1fr); }
+  .pile-arrow { transform: rotate(90deg); }
+}
 @media (max-width: 640px) {
-  .activity-groups { grid-template-columns: 1fr; }
-  .activity-controls { flex-direction: column; align-items: stretch; }
-  .activity-controls button { width: 100%; }
-  .ten-frame { grid-template-columns: repeat(5, minmax(32px, 1fr)); }
-  .ten-frame-cell { min-height: 44px; }
+  .actions { flex-direction: column; align-items: stretch; justify-self: stretch; }
 }

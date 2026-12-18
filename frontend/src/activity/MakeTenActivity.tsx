@@ -9,6 +9,7 @@ import {
 import type { DecompositionResponse } from '../api/math'
 import { createActivityState, transitionActivity } from './stateMachine'
 import type { ActivityState } from './stateMachine'
+import { Counter, Tray } from '../components/Counter'
 import '../styles/activity.css'
 
 type PlanStatus = 'loading' | 'error' | 'ready'
@@ -64,7 +65,7 @@ export default function MakeTenActivity({ onBack }: { onBack: () => void }) {
   }, [problem])
 
   useEffect(() => {
-    if (planStatus === 'ready') headingRef.current?.focus()
+    if (planStatus === 'ready') headingRef.current?.focus({ preventScroll: true })
   }, [planStatus])
 
   useEffect(() => {
@@ -245,9 +246,18 @@ export default function MakeTenActivity({ onBack }: { onBack: () => void }) {
   const isChecking = checkStatus === 'checking'
   const isTutorBusy = hintStatus === 'loading' || explanationStatus === 'loading'
 
-  return <section className="activity-page" aria-labelledby="activity-title">
-    <button className="activity-back" type="button" onClick={onBack}>Back to learning path</button>
-    <div className="eyebrow">NUMBER SENSE · MAKE TEN</div>
+  // Display-only values derived from the activity state. Correctness is still decided by the backend.
+  const movedCount = activity ? activity.frameCount - activity.initialFrameCount : 0
+  const outsideFrame = activity ? activity.groupA - activity.frameCount : 0
+  const aKind = plan?.swapped ? 'b' : 'a'
+  const bKind = plan?.swapped ? 'a' : 'b'
+  const hasSplit = plan !== null && plan.start !== null && plan.moved !== null && plan.remainder !== null
+  const showFirstLine = hasSplit && revealedSteps >= Math.min(2, plan.steps.length)
+  const showSecondLine = hasSplit && revealedSteps >= plan.steps.length
+  const totalText = isTransfer && answerStatus !== 'correct' ? '?' : String(plan?.total ?? '')
+
+  return <section className="activity" aria-labelledby="activity-title">
+    <button className="secondary-button activity-back" type="button" onClick={onBack}>Back to learning path</button>
     <h1 id="activity-title" ref={headingRef} tabIndex={-1}>{isTransfer ? 'Try one on your own.' : 'Let’s make ten.'}</h1>
     <p className="activity-intro">{isTransfer ? 'Use the counters to explore 9 plus 4, then enter your total.' : 'Explore the counters, then check your groups when you are ready.'}</p>
 
@@ -257,50 +267,62 @@ export default function MakeTenActivity({ onBack }: { onBack: () => void }) {
     </div>}
 
     {planStatus === 'ready' && plan && activity && <>
-      <p className="activity-equation" aria-label={`${plan.first} plus ${plan.second}, find the total`}>
-        {plan.first} + {plan.second} = ?
+      <p className="equation" aria-label={`${plan.first} plus ${plan.second}, find the total`}>
+        <span className={`tile tile-${aKind}`}>{plan.first}</span>{' '}<span className="op">+</span>{' '}<span className={`tile tile-${bKind}`}>{plan.second}</span>{' '}<span className="op">=</span>{' '}<span className="tile tile-unknown">?</span>
       </p>
-      {isNoSplit ? <section className="activity-explanation" aria-labelledby="explanation-title">
+      {isNoSplit ? <section className="panel" aria-labelledby="explanation-title">
         <h2 id="explanation-title">Here is what the plan shows</h2>
         {plan.reason && <p>{plan.reason}</p>}
-        <ol>{plan.steps.map((step, index) => <li key={`${index}-${step}`}>{step}</li>)}</ol>
+        <ol className="step-list" role="list">{plan.steps.map((step, index) => <li key={`${index}-${step}`}><span className="step-no" aria-hidden="true">{index + 1}</span><p>{step}</p></li>)}</ol>
       </section> : <>
-        <div className="activity-groups">
+        <div className="table">
           <div className="counter-group" role="group" aria-label={`Group A, ${activity.groupA} counters`}>
-            <h2>Group A <span>({activity.groupA} counters)</span></h2>
-            <div className="counter-row" aria-hidden="true">{Array.from({ length: activity.groupA }, (_, index) => <span className="counter-dot" key={index} />)}</div>
+            <h2 className="group-title"><Counter kind="a" /><span>Group A</span><span className="group-count">{activity.groupA}<span className="sr-only"> counters</span></span></h2>
+            <Tray fromA={activity.initialFrameCount} fromB={movedCount} label={`Ten-frame, ${activity.frameCount} of 10 spaces filled`} />
+            {outsideFrame > 0 && <div className="outside"><div className="counter-row" aria-hidden="true">{Array.from({ length: outsideFrame }, (_, index) => <Counter kind="a" key={index} />)}</div><p>{outsideFrame} more outside the frame</p></div>}
+            <p className="tray-note">{movedCount > 0
+              ? <>{activity.initialFrameCount} + {movedCount}{activity.frameCount === 10 ? ' = 10' : ''}</>
+              : <>{activity.frameCount} of 10 spaces filled</>}</p>
           </div>
+
           <div className="counter-group" role="group" aria-label={`Group B, ${activity.groupB} counters`}>
-            <h2>Group B <span>({activity.groupB} counters)</span></h2>
-            <div className="counter-row" aria-hidden="true">{Array.from({ length: activity.groupB }, (_, index) => <span className="counter-dot counter-dot-alt" key={index} />)}</div>
+            <h2 className="group-title"><Counter kind="b" /><span>Group B</span><span className="group-count">{activity.groupB}<span className="sr-only"> counters</span></span></h2>
+            <button className="pile" type="button" aria-label="Move one counter to Group A" onClick={() => move('move-one-to-group-a')} disabled={isChecking || isTutorBusy}>
+              <span className="pile-counters" aria-hidden="true">{Array.from({ length: activity.groupB }, (_, index) => <Counter kind="b" key={index} />)}</span>
+              <span className="pile-action" aria-hidden="true">
+                <svg className="pile-arrow" viewBox="0 0 24 24" width="28" height="28" focusable="false"><path d="M20 12H5m6-7-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                Move one counter to Group A
+              </span>
+            </button>
           </div>
         </div>
 
-        <div className="ten-frame" role="group" aria-label={`Ten-frame, ${activity.frameCount} of 10 spaces filled`}>
-          {Array.from({ length: 10 }, (_, index) => <span className={`ten-frame-cell ${index < activity.frameCount ? 'filled' : ''}`} key={index} aria-hidden="true">{index < activity.frameCount ? '●' : ''}</span>)}
-        </div>
-
-        <div className="activity-controls" aria-label="Counter controls">
-          <button className="primary-button" type="button" onClick={() => move('move-one-to-group-a')} disabled={isChecking || isTutorBusy}>Move one counter to Group A</button>
+        <div className="actions" role="group" aria-label="Counter controls">
           <button className="secondary-button" type="button" onClick={() => move('undo')} disabled={isChecking || isTutorBusy}>Undo</button>
           <button className="secondary-button" type="button" onClick={() => move('reset')} disabled={isChecking || isTutorBusy}>Reset</button>
           <button className="primary-button" type="button" onClick={checkAnswer} disabled={isChecking || isTutorBusy}>{isChecking ? 'Checking…' : checkStatus === 'error' ? 'Retry check' : 'Check groups'}</button>
         </div>
-        {checkStatus === 'incorrect' && <p className="activity-feedback">Try moving one counter at a time, then check again.</p>}
-        {checkStatus === 'not_applicable' && <p className="activity-feedback">This activity does not require a counter split.</p>}
-        {checkStatus === 'error' && <p className="activity-feedback">{failureMessage}</p>}
-      {checkStatus === 'correct' && <section className="activity-explanation" aria-labelledby="steps-title">
+        {checkStatus === 'incorrect' && <div className="note note-try"><span className="note-mark" aria-hidden="true">↻</span><p className="activity-feedback">Try moving one counter at a time, then check again.</p></div>}
+        {checkStatus === 'not_applicable' && <div className="note note-try"><span className="note-mark" aria-hidden="true">i</span><p className="activity-feedback">This activity does not require a counter split.</p></div>}
+        {checkStatus === 'error' && <div className="note note-try"><span className="note-mark" aria-hidden="true">!</span><p className="activity-feedback">{failureMessage}</p></div>}
+        {checkStatus === 'correct' && <section className="panel panel-steps" aria-labelledby="steps-title">
           <h2 id="steps-title">Let’s look at the steps</h2>
-          <ol>{plan.steps.slice(0, revealedSteps).map((step, index) => <li key={`${index}-${step}`}>
+          <p className="verdict"><span className="note-mark" aria-hidden="true">✓</span>You made ten.</p>
+          <ol className="step-list" role="list">{plan.steps.slice(0, revealedSteps).map((step, index) => <li key={`${index}-${step}`}>
+            <span className="step-no" aria-hidden="true">{index + 1}</span>
             <p ref={index === revealedSteps - 1 ? stepRef : undefined} tabIndex={index === revealedSteps - 1 ? -1 : undefined}>{step}</p>
           </li>)}</ol>
+          {showFirstLine && <div className="relation">
+            <p><span className="sr-only">{plan.start} plus {plan.moved} equals {activity.frameCount}.</span><span aria-hidden="true">{plan.start} + {plan.moved} = {activity.frameCount}</span></p>
+            {showSecondLine && <p><span className="sr-only">{activity.frameCount} plus {plan.remainder} equals {totalText === '?' ? 'the total you will find' : totalText}.</span><span aria-hidden="true">{activity.frameCount} + {plan.remainder} = {totalText}</span></p>}
+          </div>}
           {revealedSteps < plan.steps.length && <button className="secondary-button" type="button" onClick={revealNextStep}>Show next step</button>}
           {!isTransfer && revealedSteps >= plan.steps.length && <button className="primary-button" type="button" onClick={startTransfer}>Try the 9 + 4 transfer activity</button>}
         </section>}
       </>}
-      <section className="activity-tutor" aria-labelledby="tutor-title">
+      <section className="tutor" aria-labelledby="tutor-title">
         <h2 id="tutor-title">Tutor support</h2>
-        <div className="activity-controls" role="group" aria-label="Tutor actions">
+        <div className="actions" role="group" aria-label="Tutor actions">
           {nextHintLevel <= 3 ? <button
             className="secondary-button"
             type="button"
@@ -320,17 +342,17 @@ export default function MakeTenActivity({ onBack }: { onBack: () => void }) {
         </div>
         {hintStatus === 'error' && <p className="activity-feedback">Hint {nextHintLevel} could not be loaded. The hint level has not advanced. Retry when ready.</p>}
         {explanationStatus === 'error' && <p className="activity-feedback">The explanation could not be loaded. Retry when ready.</p>}
-        {hints.length > 0 && <ol className="activity-hints" aria-label="Tutor hints">
+        {hints.length > 0 && <ol className="hint-list" role="list" aria-label="Tutor hints">
           {hints.map((hint) => <li key={hint.level}><h3>Hint {hint.level}</h3><p>{hint.message}</p></li>)}
         </ol>}
-        {tutorExplanation !== null && <section className="activity-explanation" aria-labelledby="tutor-explanation-title">
+        {tutorExplanation !== null && <section className="panel" aria-labelledby="tutor-explanation-title">
           <h3 id="tutor-explanation-title">Explanation</h3>
           <p>{tutorExplanation}</p>
         </section>}
       </section>
-      {isTransfer && checkStatus === 'correct' && <section className="activity-explanation" aria-labelledby="transfer-answer-title">
+      {isTransfer && checkStatus === 'correct' && <section className="panel" aria-labelledby="transfer-answer-title">
         <h2 id="transfer-answer-title">What is the total?</h2>
-        <form onSubmit={(event) => { event.preventDefault(); void checkTransferAnswer() }}>
+        <form className="answer-form" onSubmit={(event) => { event.preventDefault(); void checkTransferAnswer() }}>
           <label htmlFor="transfer-answer">Your answer for 9 + 4</label>
           <input id="transfer-answer" type="number" min="0" max="40" step="1" inputMode="numeric" value={answer} onChange={(event) => { setAnswer(event.target.value); setAnswerStatus('idle') }} />
           <button className="primary-button" type="submit" disabled={answerStatus === 'checking'}>

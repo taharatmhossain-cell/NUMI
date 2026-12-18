@@ -1,52 +1,97 @@
-import { useState } from 'react'
+﻿import { Counter, Tray, CounterRow } from './components/Counter'
 import MakeTenActivity from './activity/MakeTenActivity'
+import { useState } from 'react'
 
-type Page = 'Home' | 'Learn' | 'Activity' | 'Progress' | 'Settings'
-const items: { name: Page; icon: string }[] = [
-  { name: 'Home', icon: '⌂' }, { name: 'Learn', icon: '◫' },
-  { name: 'Progress', icon: '↗' }, { name: 'Settings', icon: '⚙' },
+type Page = 'home' | 'learn' | 'activity'
+const pages: { id: Page; label: string }[] = [
+  { id: 'home', label: 'Home' },
+  { id: 'learn', label: 'Learn' },
+  { id: 'activity', label: 'Make ten' },
 ]
 
 export default function App() {
-  const [page, setPage] = useState<Page>('Home')
-  return <div className="app-shell">
-    <aside className="sidebar">
-      <a className="brand" href="#" onClick={() => setPage('Home')}><span className="brand-mark">n</span><span>numi<span className="brand-period">.</span></span></a>
-      <div className="sidebar-label">LEARNING SPACE</div>
-      <nav className="nav-list" aria-label="Main navigation">
-        {items.map(item => <button key={item.name} className={`nav-item ${page === item.name ? 'active' : ''}`} onClick={() => setPage(item.name)} aria-current={page === item.name ? 'page' : undefined}><span className="nav-icon" aria-hidden="true">{item.icon}</span>{item.name}</button>)}
+  const [page, setPage] = useState<Page>('home')
+  const label = pages.find((item) => item.id === page)?.label ?? 'Home'
+  const navigate = (destination: Page) => {
+    window.scrollTo(0, 0)
+    setPage(destination)
+  }
+
+  return <div className="shell">
+    <header className="topbar">
+      <a className="brand" href="#home" onClick={(event) => { event.preventDefault(); navigate('home') }} aria-label="NUMI home">
+        <span className="brand-mark" aria-hidden="true"><Counter kind="a" /><Counter kind="b" /></span>
+        <span>numi</span>
+      </a>
+      <nav className="nav" aria-label="Main navigation">
+        {pages.map((item) => <button
+          key={item.id}
+          type="button"
+          className="nav-item"
+          aria-current={page === item.id ? 'page' : undefined}
+          onClick={() => navigate(item.id)}
+        >
+          <span className="nav-mark" aria-hidden="true">
+            {item.id === 'activity'
+              ? <span className="mini-frame">{Array.from({ length: 10 }, (_, index) => <i key={index} className={index < 8 ? '' : 'open'} />)}</span>
+              : <Counter kind={item.id === 'home' ? 'a' : 'b'} />}
+          </span>
+          {item.label}
+        </button>)}
       </nav>
-      <div className="sidebar-note"><div className="note-spark">✳</div><p className="note-title">Your pace. Your progress.</p><p className="note-copy">Explore numbers in a way that makes sense to you.</p></div>
-      <div className="sidebar-footer">NUMI · LEARNING, REIMAGINED</div>
-    </aside>
-    <main className="main-area">
-      <p className="sr-only" aria-live="polite" aria-atomic="true">Current page: {page}</p>
-      <header className="topbar"><div className="breadcrumb">NUMI <span>/</span> {page === 'Activity' ? 'Learn / Make ten' : page}</div><div className="profile-chip"><span className="profile-avatar">L</span><span>Learner</span></div></header>
-      <div className="page-content">
-        {page === 'Home' && <Home onLearn={() => setPage('Learn')} />}
-        {page === 'Learn' && <Learn onStart={() => setPage('Activity')} />}
-        {page === 'Activity' && <MakeTenActivity onBack={() => setPage('Learn')} />}
-        {page === 'Progress' && <Placeholder title="Your progress" description="A clear picture of the skills you are exploring and the ones you are beginning to use independently." />}
-        {page === 'Settings' && <Placeholder title="Learning preferences" description="Pace, visual preferences, and accessibility options will live here." />}
-      </div>
+    </header>
+    <main>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">Current page: {label}</p>
+      {page === 'home' && <Home onStart={() => navigate('activity')} />}
+      {page === 'learn' && <Learn onStart={() => navigate('activity')} />}
+      {page === 'activity' && <MakeTenActivity onBack={() => navigate('learn')} />}
     </main>
   </div>
 }
 
-function Home({ onLearn }: { onLearn: () => void }) {
-  return <>
-    <section className="welcome-row"><div><div className="eyebrow">YOUR LEARNING SPACE</div><h1>Make sense of numbers.</h1><p className="lead">A little exploration can make a big idea click.</p></div><div className="welcome-art" aria-hidden="true"><span className="art-dot dot-one"/><span className="art-dot dot-two"/><span className="art-dot dot-three"/><span className="art-ring"/><span className="art-plus">+</span></div></section>
-    <section className="section-block"><div className="section-heading"><div><div className="eyebrow">PICK UP WHERE YOU LEFT OFF</div><h2>Ready to explore?</h2></div><span className="soft-tag">A fresh start</span></div>
-      <article className="feature-card"><div className="feature-copy"><span className="feature-kicker">NUMBER SENSE · FOUNDATIONS</span><h3>Numbers can be broken apart.</h3><p>Explore how one number can be made from smaller parts, and how that can make adding easier.</p><button className="primary-button" onClick={onLearn}>Explore number sense <span aria-hidden="true">→</span></button></div>
-        <figure className="number-art" aria-labelledby="ten-frame-caption"><div className="ten-grid" aria-hidden="true">{Array.from({length:10},(_,i)=><span className={i<8?'filled':''} key={i}/>)}</div><figcaption id="ten-frame-caption" className="sr-only">Ten-frame with eight filled cells and two empty cells. Eight plus two equals ten.</figcaption><div className="art-equation" aria-hidden="true"><span>8</span><b>+</b><span>2</span><b>=</b><strong>10</strong></div></figure>
-      </article>
+function Home({ onStart }: { onStart: () => void }) {
+  return <div className="home">
+    <header className="home-intro">
+      <h1>Explore numbers with counters</h1>
+      <p>Pick up the counters and see how numbers fit together.</p>
+    </header>
+
+    <section className="stage" aria-labelledby="make-ten-title">
+      <div className="stage-copy">
+        <h2 id="make-ten-title">Make ten</h2>
+        <p className="stage-lead">Use the ten-frame to make 8 + 5 easier.</p>
+        <p>Move two of the five counters into the open spaces. Add the three left over to ten.</p>
+        <button className="primary-button" type="button" onClick={onStart}>Start Make ten</button>
+      </div>
+
+      <figure className="stage-figure" aria-labelledby="stage-caption">
+        <div className="stage-board" aria-hidden="true">
+          <Tray fromA={8} />
+          <div className="mat"><CounterRow kind="b" count={5} /></div>
+        </div>
+        <figcaption id="stage-caption">The ten-frame holds 8 counters and has 2 spaces left. Five more counters wait in the pile.</figcaption>
+      </figure>
     </section>
-    <section className="bottom-grid"><article className="small-panel"><div className="panel-icon lavender">✳</div><div className="eyebrow">A GENTLE REMINDER</div><h3>Understanding takes practice.</h3><p>There is no timer here. Take the time you need to explore each idea.</p></article><article className="small-panel"><div className="panel-icon mint">↗</div><div className="eyebrow">YOUR JOURNEY</div><h3>Every step counts.</h3><p>Your learning history will appear here as you complete activities.</p><div className="empty-progress"/><span className="muted-small">No activities completed yet</span></article></section>
-  </>
+  </div>
 }
+
 function Learn({ onStart }: { onStart: () => void }) {
-  return <section className="section-block"><div className="eyebrow">LEARNING PATH</div><h1>Explore number sense.</h1><p className="lead">Start with the building blocks of numerical understanding.</p><div className="module-list"><article className="module-card"><div className="module-number">01</div><div className="module-copy"><span className="feature-kicker">FOUNDATIONS</span><h2>Breaking numbers apart</h2><p>Discover how a number can be made from smaller parts.</p></div><span className="module-status">Coming next</span></article><article className="module-card"><div className="module-number">02</div><div className="module-copy"><span className="feature-kicker">NUMBER RELATIONSHIPS</span><h2>Making ten</h2><p>Explore pairs of numbers that combine to make ten.</p><button type="button" className="primary-button" onClick={onStart}>Start make-ten activity</button></div><span className="module-status">Ready to explore</span></article></div></section>
-}
-function Placeholder({ title, description }: { title: string; description: string }) {
-  return <section className="placeholder-page"><div className="panel-icon lavender">✳</div><div className="eyebrow">IN THE WORKS</div><h1>{title}</h1><p className="lead">{description}</p><span className="soft-tag">NUMI is growing, one thoughtful feature at a time.</span></section>
+  return <section className="learning" aria-labelledby="learning-title">
+    <header className="home-intro">
+      <h1 id="learning-title">Explore number sense</h1>
+      <p>Build understanding one idea at a time.</p>
+    </header>
+    <div className="learning-list">
+      <article className="learning-card">
+        <span className="learning-number">01</span>
+        <div><p className="learning-kicker">Foundations</p><h2>Breaking numbers apart</h2><p>Discover how one number can be made from smaller parts.</p></div>
+        <span className="learning-status">Coming next</span>
+      </article>
+      <article className="learning-card learning-card-ready">
+        <span className="learning-number">02</span>
+        <div><p className="learning-kicker">Number relationships</p><h2>Make ten</h2><p>Explore how counters can fill a ten-frame and make addition easier.</p><button className="primary-button" type="button" onClick={onStart}>Start Make ten</button></div>
+        <span className="learning-status">Ready to explore</span>
+      </article>
+    </div>
+  </section>
 }

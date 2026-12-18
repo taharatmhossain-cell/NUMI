@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+﻿import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import MakeTenActivity from './MakeTenActivity'
@@ -36,7 +36,7 @@ function mockFetch(...responses: Response[]) {
 async function readyActivity() {
   const user = userEvent.setup()
   render(<MakeTenActivity onBack={vi.fn()} />)
-  await screen.findByRole('heading', { name: 'Let’s make ten.' })
+  await screen.findByRole('heading', { name: 'Let\u2019s make ten.' })
   return user
 }
 
@@ -214,7 +214,7 @@ describe('MakeTenActivity', () => {
     mockFetch(jsonResponse(makeTenPlan))
     const user = await readyActivity()
     const frame = screen.getByRole('group', { name: 'Ten-frame, 8 of 10 spaces filled' })
-    expect(within(frame).getAllByText('●')).toHaveLength(8)
+    expect(frame.querySelectorAll(".counter-a")).toHaveLength(8)
     await user.click(screen.getByRole('button', { name: 'Move one counter to Group A' }))
     expect(screen.getByRole('status')).toHaveTextContent(/Moved one counter/)
   })
@@ -300,7 +300,7 @@ describe('MakeTenActivity', () => {
     }))
     expect(screen.queryByText(makeTenPlan.steps[0])).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Check groups' }))
-    const stepsRegion = screen.getByRole('region', { name: 'Let’s look at the steps' })
+    const stepsRegion = screen.getByRole('region', { name: 'Let\u2019s look at the steps' })
     expect(await within(stepsRegion).findByText(makeTenPlan.steps[0])).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Group A, 10 counters' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Group B, 3 counters' })).toBeInTheDocument()
